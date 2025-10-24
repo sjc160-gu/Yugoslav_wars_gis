@@ -1,0 +1,134 @@
+---
+title: "Mapping the Collapse: Yugoslav Wars (1991–2001)"
+author: "Sarah Chambers"
+---
+
+## Introduction
+
+This project explores how conflict spread across space and time during the **Yugoslav Wars (1991–2001)**.  
+As you scroll, maps will show the changing geography of conflict and state boundaries, paired with analysis of clustering and diffusion.
+
+## Literature Review
+
+
+
+
+
+
+
+## Timeline of Events
+
+**[14th Century]**
+For nearly five centuries, the Balkans lived under Ottoman rule, a period that shaped the region’s culture, faith, and architecture. But by the 19th century, cracks began to show. Across the peninsula, new national movements stirred—Serbs, Greeks, Bulgarians, and others demanded autonomy and dreamed of independence [@faf_ottomanrule]. 
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+# Map of the OG Ottoman empire
+#| label: balkans-ottoman-leaflet
+#| warning: false
+#| message: false
+
+# all packages
+library(sf)
+library(dplyr)
+library(leaflet)
+library(rnaturalearth)
+library(rnaturalearthdata)
+library(cshapes)
+
+# define what the balkan region is
+balkan_names <- c("Albania","Bosnia and Herzegovina","Bulgaria","Croatia",
+                  "Greece","Kosovo","Montenegro","North Macedonia",
+                  "Romania","Serbia","Slovenia")
+
+balkans <- ne_countries(scale = "medium",
+                        country = balkan_names,
+                        returnclass = "sf") %>%
+  st_make_valid()
+
+balkans_union <- st_union(balkans)  
+
+# historic layer
+# Pull historical state polygons for 1900-01-01
+cs1900 <- cshp(date = as.Date("1900-01-01"), useGW = FALSE)
+
+# Ottoman Empire row
+name_cols <- names(cs1900)
+cand_cols <- name_cols[grepl("name|CNTRY|GWSHORT|GWNAME|statename", name_cols, ignore.case = TRUE)]
+
+# find column that contains "Ottoman"
+sel <- NULL
+for (col in cand_cols) {
+  if (any(grepl("Ottoman", cs1900[[col]], ignore.case = TRUE))) {
+    sel <- cs1900 %>% filter(grepl("Ottoman", .data[[col]], ignore.case = TRUE))
+    break
+  }
+}
+if (is.null(sel)) stop("Could not locate 'Ottoman Empire' in cshapes attributes. Inspect cs1900 names().")
+
+ottoman_1900 <- st_make_valid(sel)
+
+# balkans region 
+ottoman_in_balkans <- st_intersection(st_make_valid(ottoman_1900), balkans_union)
+ 
+# leaflet map!
+pal <- colorFactor(c("#ffdd57"), domain = "Ottoman (c.1900)")
+
+leaflet(options = leafletOptions(minZoom = 3)) |>
+  addProviderTiles("CartoDB.Positron") |>
+
+  addPolylines(data = st_cast(balkans, "MULTILINESTRING"),
+               weight = 1.2, color = "#444", opacity = 0.9) |>
+  # historical Ottoman empire highlighted
+  addPolygons(data = ottoman_in_balkans,
+              fillColor = "#ffdd57",
+              fillOpacity = 0.35,
+              weight = 2,
+              color = "#8a6d00",
+              opacity = 0.9,
+              label = "Ottoman rule (c. 1900) within the Balkans",
+              highlightOptions = highlightOptions(weight = 3, color = "#6b5500", bringToFront = TRUE),
+              group = "Ottoman (c.1900)") |>
+  # Add country labels on hover
+  addPolygons(data = balkans,
+              fillOpacity = 0,
+              weight = 0.8,
+              color = "#666",
+              label = ~name) |>
+  addScaleBar(position = "bottomleft") |>
+  addLegend(position = "topright",
+            colors = "#ffdd57",
+            labels = "Ottoman (c.1900)",
+            opacity = 0.6,
+            title = "Historical layer") |>
+  setView(lng = 20, lat = 43, zoom = 5)
+```
+
+**[1912-1913]**
+The Balkan Wars (1912–1913) ended five centuries of Ottoman rule, setting off a chain reaction of shifting borders and collapsing empires. By 1919, the Paris Peace Conference had redrawn the map entirely, forming the new Kingdom of Serbs, Croats, and Slovenes; the beginnings of Yugoslavia [@britannica_balkanwars].
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+#| label: balkan-wars-1912-map
+#| echo: false
+#| warning: false
+#| message: false
+
+```
+
+
+**[1918-1992]**
+After World War I, the Paris Peace Conference (1919) once again redrew the map of the Balkans, giving birth to a new state; the Kingdom of Serbs, Croats, and Slovenes. A decade later, in 1929, this young kingdom adopted a new name that would define the region for much of the 20th century: Yugoslavia [@britannica_balkanwars].
+
+
+## Methodology
+
+
+## Hypothesis Testing
+
+
+## Discussion 
+
+
+## Conclusion 
+
+
+## References
