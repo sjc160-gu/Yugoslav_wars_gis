@@ -63,7 +63,6 @@ for (col in cand_cols) {
     break
   }
 }
-if (is.null(sel)) stop("Could not locate 'Ottoman Empire' in cshapes attributes. Inspect cs1900 names().")
 
 ottoman_1900 <- st_make_valid(sel)
 
